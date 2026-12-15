@@ -21,6 +21,18 @@ spec:
         app.kubernetes.io/instance: {{ .Release.Name }}
         app.kubernetes.io/component: frontend
     spec:
+      initContainers:
+        - name: wait-for-backend
+          image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
+          imagePullPolicy: {{ .Values.frontend.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - |
+              until wget -q -T 3 -O /dev/null http://{{ include "guess-game.backendName" . }}:{{ .Values.backend.service.port }}/health; do
+                echo "Aguardando backend ({{ include "guess-game.backendName" . }}) ficar disponível..."
+                sleep 2
+              done
       containers:
         - name: web
           image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"

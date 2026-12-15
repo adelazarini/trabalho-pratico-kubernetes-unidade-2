@@ -18,6 +18,18 @@ spec:
         app.kubernetes.io/name: guess-game
         app.kubernetes.io/component: frontend
     spec:
+      initContainers:
+        - name: wait-for-backend
+          image: adelazarini/guess-web:1.0.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              until wget -q -T 3 -O /dev/null http://guess-game-backend:5000/health; do
+                echo "Aguardando backend (guess-game-backend) ficar disponível..."
+                sleep 2
+              done
       containers:
         - name: web
           image: adelazarini/guess-web:1.0.0
