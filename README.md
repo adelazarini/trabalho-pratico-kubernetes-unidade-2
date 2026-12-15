@@ -192,7 +192,7 @@ kubectl get pods -n guess-game -l app.kubernetes.io/component=backend
 2. Remova o Pod do Postgres:
    ```bash
    kubectl delete pod guess-game-postgres-0 -n guess-game
-   kubectl wait --for=condition=Ready pod/guess-game-postgres-0 -n guess-game --timeout=120s
+   kubectl rollout status statefulset/guess-game-postgres -n guess-game --timeout=120s
    ```
 3. Como o código original da aplicação (`repository/postgres.py`) abre a conexão `psycopg2.connect(...)` uma única vez na inicialização do container, reinicie os Pods do backend para restabelecer o socket TCP com o novo Pod do Postgres:
    ```bash
