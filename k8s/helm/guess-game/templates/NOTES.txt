@@ -1,0 +1,17 @@
+Guess Game implantado com sucesso no namespace "{{ .Release.Namespace }}"!
+
+1. Acompanhe os pods, serviços e HPA:
+   kubectl get pods,svc,hpa,pvc -n {{ .Release.Namespace }}
+
+2. Como acessar o frontend (NGINX + React):
+{{- if eq .Values.frontend.service.type "NodePort" }}
+   - Se o cluster k3d foi criado mapeando a NodePort (-p "8080:{{ .Values.frontend.service.nodePort }}@loadbalancer"):
+     Acesse: http://localhost:8080
+
+   - Alternativamente (port-forward direto para o Service do frontend):
+     kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "guess-game.frontendName" . }} 8080:{{ .Values.frontend.service.port }}
+     Acesse: http://localhost:8080
+{{- else }}
+   kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "guess-game.frontendName" . }} 8080:{{ .Values.frontend.service.port }}
+   Acesse: http://localhost:8080
+{{- end }}
